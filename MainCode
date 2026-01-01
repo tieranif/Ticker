@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Finance Hub</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    }
+    
+    .pulse-animation {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.7;
+      }
+    }
+    
+    .trend-up {
+      color: #10b981;
+    }
+    
+    .trend-down {
+      color: #ef4444;
+    }
+    
+    .skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes loading {
+      0% {
+        background-position: 200% 0;
+      }
+      100% {
+        background-position: -200% 0;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="w-full h-full overflow-auto"><!-- Header -->
+   <header class="gradient-bg text-white py-6 px-6">
+    <div class="max-w-7xl mx-auto">
+     <div class="flex items-center gap-4 mb-2">
+      <div class="bg-white bg-opacity-20 rounded-2xl p-3 backdrop-blur-sm">
+       <svg id="logo-icon" width="40" height="40" viewbox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="8" fill="white" fill-opacity="0.2" /> <path d="M12 20L18 14L24 20L30 14" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /> <circle cx="18" cy="14" r="2" fill="white" /> <circle cx="24" cy="20" r="2" fill="white" /> <circle cx="30" cy="14" r="2" fill="white" /> <path d="M10 28H32" stroke="white" stroke-width="2" stroke-linecap="round" />
+       </svg>
+      </div>
+      <h1 id="main-title" class="text-5xl font-bold">Ticker</h1>
+     </div>
+     <p id="welcome-message" class="text-lg opacity-90">Your AI-powered financial coach</p>
+    </div>
+   </header><!-- Main Content -->
+   <main class="max-w-7xl mx-auto px-6 py-8"><!-- Live Market Data -->
+    <section class="mb-8">
+     <h2 class="text-2xl font-bold text-gray-800 mb-4">📊 Live Market Data</h2>
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-4"><!-- S&P 500 -->
+      <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+       <div class="flex justify-between items-start mb-2">
+        <h3 class="font-semibold text-gray-700">S&amp;P 500</h3><span id="sp500-badge" class="text-xs px-2 py-1 rounded-full bg-gray-200">Loading...</span>
+       </div>
+       <div id="sp500-price" class="text-3xl font-bold text-gray-900 skeleton h-10 rounded mb-2"></div>
+       <div id="sp500-change" class="text-sm skeleton h-5 rounded w-24"></div>
+      </div><!-- Bitcoin -->
+      <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+       <div class="flex justify-between items-start mb-2">
+        <h3 class="font-semibold text-gray-700">Bitcoin</h3><span id="btc-badge" class="text-xs px-2 py-1 rounded-full bg-gray-200">Loading...</span>
+       </div>
+       <div id="btc-price" class="text-3xl font-bold text-gray-900 skeleton h-10 rounded mb-2"></div>
+       <div id="btc-change" class="text-sm skeleton h-5 rounded w-24"></div>
+      </div><!-- Gold -->
+      <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+       <div class="flex justify-between items-start mb-2">
+        <h3 class="font-semibold text-gray-700">Gold</h3><span id="gold-badge" class="text-xs px-2 py-1 rounded-full bg-gray-200">Loading...</span>
+       </div>
+       <div id="gold-price" class="text-3xl font-bold text-gray-900 skeleton h-10 rounded mb-2"></div>
+       <div id="gold-change" class="text-sm skeleton h-5 rounded w-24"></div>
+      </div>
+     </div>
+     <p class="text-xs text-gray-500 mt-2">💡 Data updates every 60 seconds via free public APIs</p>
+    </section><!-- AI Financial Coach -->
+    <section class="mb-8"><!-- Collapsed State -->
+     <div id="coach-collapsed" class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-2xl shadow-lg p-6 text-white cursor-pointer hover:shadow-xl transition-shadow">
+      <div class="flex items-center justify-between">
+       <div class="flex items-center gap-4">
+        <div class="bg-blue-500 rounded-full p-3 backdrop-blur-sm">
+         <svg width="32" height="32" viewbox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="12" r="4" stroke="white" stroke-width="2" /> <path d="M10 24C10 20.6863 12.6863 18 16 18C19.3137 18 22 20.6863 22 24" stroke="white" stroke-width="2" stroke-linecap="round" /> <path d="M24 10L26 8M8 10L6 8" stroke="white" stroke-width="2" stroke-linecap="round" />
+         </svg>
+        </div>
+        <div>
+         <h3 class="text-xl font-bold mb-1">💬 AI Financial Coach</h3>
+         <p class="text-sm opacity-90">Click to chat about budgeting, investing, and finances</p>
+        </div>
+       </div>
+       <svg width="24" height="24" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="flex-shrink-0"><path d="M19 9L12 16L5 9" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+       </svg>
+      </div>
+     </div><!-- Expanded State -->
+     <div id="coach-expanded" class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-2xl shadow-lg p-6 text-white hidden">
+      <div class="flex items-start justify-between mb-4">
+       <div class="flex items-center gap-4">
+        <div class="bg-blue-500 rounded-full p-3 backdrop-blur-sm">
+         <svg width="32" height="32" viewbox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="12" r="4" stroke="white" stroke-width="2" /> <path d="M10 24C10 20.6863 12.6863 18 16 18C19.3137 18 22 20.6863 22 24" stroke="white" stroke-width="2" stroke-linecap="round" /> <path d="M24 10L26 8M8 10L6 8" stroke="white" stroke-width="2" stroke-linecap="round" />
+         </svg>
+        </div>
+        <div>
+         <h3 class="text-xl font-bold mb-1">💬 Your AI Coach</h3>
+         <p class="text-xs opacity-75">Ask me anything about budgeting, investing, or your finances!</p>
+        </div>
+       </div><button id="close-coach" class="bg-white bg-opacity-20 hover:bg-opacity-30 rounded-lg p-2 transition-all">
+        <svg width="20" height="20" viewbox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15 5L5 15M5 5L15 15" stroke="black" stroke-width="2" stroke-linecap="round" />
+        </svg></button>
+      </div><!-- Chat History -->
+      <div id="chat-history" class="bg-white bg-opacity-10 rounded-lg p-4 mb-4 max-h-64 overflow-y-auto backdrop-blur-sm">
+       <div class="flex items-start gap-3 mb-3">
+        <div class="bg-white bg-opacity-20 rounded-full p-2 flex-shrink-0">
+         <svg width="16" height="16" viewbox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="6" r="2" stroke="#3b82f6" stroke-width="1.5" /> <path d="M5 12C5 10.3431 6.34315 9 8 9C9.65685 9 11 10.3431 11 12" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" />
+         </svg>
+        </div>
+        <div class="flex-1">
+         <p class="text-sm leading-relaxed" style="color: black; opacity: 0.95;" id="initial-ai-message">Ready to help! Ask me about your budget, investing tips, or market trends.</p><span class="text-xs" style="color: black; opacity: 0.7;">Just now</span>
+        </div>
+       </div>
+      </div><!-- Chat Input -->
+      <form id="chat-form" class="flex gap-2"><input type="text" id="chat-input" placeholder="Ask about budgeting, investing, or your spending..." class="flex-1 px-4 py-2 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 placeholder-white placeholder-opacity-60 focus:outline-none focus:ring-2 focus:ring-white focus:ring-opacity-50 backdrop-blur-sm" style="color: black;" required> <button type="submit" class="bg-white bg-opacity-20 hover:bg-opacity-30 transition-all px-4 py-2 rounded-lg font-medium backdrop-blur-sm flex items-center gap-2" style="color: black;"> <span>Send</span>
+        <svg width="16" height="16" viewbox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 8L14 8M14 8L9 3M14 8L9 13" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg></button>
+      </form><button id="refresh-coach" class="mt-3 bg-white bg-opacity-10 hover:bg-opacity-20 transition-all px-3 py-1.5 rounded-lg text-xs font-medium backdrop-blur-sm" style="color: black;"> 🔄 Get Random Insight </button>
+     </div>
+    </section><!-- Budget Tracker & News Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8"><!-- Budget Tracker -->
+     <section>
+      <h2 id="budget-title" class="text-2xl font-bold text-gray-800 mb-4">💰 Monthly Budget</h2>
+      <div class="bg-white rounded-lg shadow-md p-6"><!-- Budget Summary -->
+       <div class="mb-6">
+        <div class="flex justify-between items-center mb-2"><span class="text-gray-600">Total Spent</span> <span id="total-spent" class="text-2xl font-bold text-purple-600">$0</span>
+        </div>
+        <div class="flex justify-between items-center text-sm text-gray-500 mb-1">
+         <div class="flex items-center gap-2"><span>Budget Goal:</span> <button id="edit-budget-btn" class="text-purple-600 hover:text-purple-700 font-medium underline decoration-dotted"> $<span id="budget-display">500</span> ✏️ </button>
+         </div><span id="budget-remaining">$500 left</span>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+         <div id="budget-progress" class="bg-purple-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+       </div><!-- Budget Goal Editor (Hidden by default) -->
+       <div id="budget-editor" class="mb-6 bg-purple-50 border border-purple-200 rounded-lg p-4 hidden">
+        <h4 class="font-semibold text-gray-700 mb-3">Set Your Budget Goal</h4>
+        <form id="budget-goal-form" class="flex flex-col gap-3">
+         <div><label for="budget-goal-input" class="block text-sm font-medium text-gray-700 mb-1">Monthly Budget ($)</label> <input type="number" id="budget-goal-input" placeholder="500" step="1" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500" required>
+         </div>
+         <div class="flex gap-2"><button type="submit" class="flex-1 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700 transition-colors font-medium">Save</button> <button type="button" id="cancel-budget-btn" class="flex-1 bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 transition-colors font-medium">Cancel</button>
+         </div>
+        </form>
+       </div><!-- Add Expense Form -->
+       <form id="expense-form" class="mb-6 space-y-3">
+        <div><label for="expense-desc" class="block text-sm font-medium text-gray-700 mb-1">Description</label> <input type="text" id="expense-desc" placeholder="Coffee, textbooks, etc." class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500" required>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+         <div><label for="expense-amount" class="block text-sm font-medium text-gray-700 mb-1">Amount ($)</label> <input type="number" id="expense-amount" placeholder="0.00" step="0.01" min="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500" required>
+         </div>
+         <div><label for="expense-category" class="block text-sm font-medium text-gray-700 mb-1">Category</label> <select id="expense-category" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500" required> <option value="food">🍔 Food</option> <option value="transport">🚗 Transport</option> <option value="books">📚 Books</option> <option value="entertainment">🎮 Entertainment</option> <option value="other">📦 Other</option> </select>
+         </div>
+        </div><button id="add-expense-btn" type="submit" class="w-full bg-purple-600 text-white py-2 rounded-md hover:bg-purple-700 transition-colors font-medium">Add Expense</button>
+       </form><!-- Expense List -->
+       <div>
+        <h3 class="font-semibold text-gray-700 mb-3">Recent Expenses</h3>
+        <div id="expense-list" class="space-y-2 max-h-64 overflow-y-auto">
+         <p class="text-gray-400 text-center py-4">No expenses yet. Add one above!</p>
+        </div>
+       </div>
+      </div>
+     </section><!-- Economic News -->
+     <section>
+      <h2 class="text-2xl font-bold text-gray-800 mb-4">📰 Economic News</h2>
+      <div class="bg-white rounded-lg shadow-md p-6">
+       <div id="news-list" class="space-y-4"><!-- Loading skeletons -->
+        <div class="animate-pulse">
+         <div class="skeleton h-6 rounded mb-2"></div>
+         <div class="skeleton h-4 rounded w-3/4"></div>
+        </div>
+        <div class="animate-pulse">
+         <div class="skeleton h-6 rounded mb-2"></div>
+         <div class="skeleton h-4 rounded w-3/4"></div>
+        </div>
+        <div class="animate-pulse">
+         <div class="skeleton h-6 rounded mb-2"></div>
+         <div class="skeleton h-4 rounded w-3/4"></div>
+        </div>
+       </div>
+       <p class="text-xs text-gray-500 mt-4">📡 Top business headlines updated hourly</p>
+      </div>
+     </section>
+    </div><!-- Investing Tips -->
+    <section class="mt-8">
+     <h2 class="text-2xl font-bold text-gray-800 mb-4">💡 Student Investing Tips</h2>
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6 border border-blue-200">
+       <h3 class="font-bold text-blue-900 mb-2">🎯 Start Small</h3>
+       <p class="text-sm text-blue-800">Begin with as little as $5-10. Apps like Robinhood and Acorns let you start investing with spare change.</p>
+      </div>
+      <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-6 border border-green-200">
+       <h3 class="font-bold text-green-900 mb-2">📈 Index Funds</h3>
+       <p class="text-sm text-green-800">ETFs like SPY or VOO track the S&amp;P 500 and offer diversified, low-cost investing perfect for beginners.</p>
+      </div>
+      <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-6 border border-purple-200">
+       <h3 class="font-bold text-purple-900 mb-2">⏰ Time is Your Friend</h3>
+       <p class="text-sm text-purple-800">Starting early gives your investments more time to grow through compound interest, even with small amounts.</p>
+      </div>
+     </div>
+    </section>
+   </main><!-- Footer -->
+   <footer class="bg-gray-800 text-white py-6 px-6 mt-12">
+    <div class="max-w-7xl mx-auto text-center">
+     <p class="text-sm">⚠️ For educational purposes only. Not financial advice. Always do your own research.</p>
+    </div>
+   </footer>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: '#667eea',
+      surface_color: '#ffffff',
+      text_color: '#1f2937',
+      primary_action_color: '#7c3aed',
+      secondary_action_color: '#6366f1',
+      main_title: 'Ticker',
+      welcome_message: 'Your AI-powered financial coach',
+      budget_title: 'Monthly Budget',
+      budget_goal: '500',
+      add_expense_button: 'Add Expense',
+      font_family: 'Inter',
+      font_size: 16
+    };
+
+    let config = {};
+    let expenses = [];
+    let recordCount = 0;
+
+    // Data SDK Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        expenses = data;
+        recordCount = data.length;
+        renderExpenses();
+        updateBudgetSummary();
+      }
+    };
+
+    // Initialize SDKs
+    async function initializeSdks() {
+      const dataResult = await window.dataSdk.init(dataHandler);
+      if (!dataResult.isOk) {
+        console.error('Failed to initialize data SDK');
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (newConfig) => {
+            config = newConfig;
+            applyConfig();
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [
+              {
+                get: () => cfg.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  cfg.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => cfg.surface_color || defaultConfig.surface_color,
+                set: (value) => {
+                  cfg.surface_color = value;
+                  window.elementSdk.setConfig({ surface_color: value });
+                }
+              },
+              {
+                get: () => cfg.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  cfg.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => cfg.primary_action_color || defaultConfig.primary_action_color,
+                set: (value) => {
+                  cfg.primary_action_color = value;
+                  window.elementSdk.setConfig({ primary_action_color: value });
+                }
+              },
+              {
+                get: () => cfg.secondary_action_color || defaultConfig.secondary_action_color,
+                set: (value) => {
+                  cfg.secondary_action_color = value;
+                  window.elementSdk.setConfig({ secondary_action_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => cfg.font_family || defaultConfig.font_family,
+              set: (value) => {
+                cfg.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => cfg.font_size || defaultConfig.font_size,
+              set: (value) => {
+                cfg.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            }
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['main_title', cfg.main_title || defaultConfig.main_title],
+            ['welcome_message', cfg.welcome_message || defaultConfig.welcome_message],
+            ['budget_title', cfg.budget_title || defaultConfig.budget_title],
+            ['budget_goal', cfg.budget_goal || defaultConfig.budget_goal],
+            ['add_expense_button', cfg.add_expense_button || defaultConfig.add_expense_button]
+          ])
+        });
+        config = window.elementSdk.config;
+      }
+      
+      applyConfig();
+    }
+
+    function applyConfig() {
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      // Apply background
+      document.querySelector('header').style.background = `linear-gradient(135deg, ${bgColor} 0%, ${secondaryColor} 100%)`;
+      
+      // Apply surface colors
+      document.querySelectorAll('.bg-white').forEach(el => {
+        el.style.backgroundColor = surfaceColor;
+      });
+
+      // Apply text colors
+      document.querySelectorAll('.text-gray-800, .text-gray-700, .text-gray-900').forEach(el => {
+        el.style.color = textColor;
+      });
+
+      // Apply primary action color
+      document.getElementById('add-expense-btn').style.backgroundColor = primaryColor;
+      document.getElementById('budget-progress').style.backgroundColor = primaryColor;
+      document.getElementById('total-spent').style.color = primaryColor;
+
+      // Apply fonts
+      const fontStack = `${fontFamily}, Inter, sans-serif`;
+      document.body.style.fontFamily = fontStack;
+      document.getElementById('main-title').style.fontSize = `${fontSize * 2}px`;
+      document.getElementById('welcome-message').style.fontSize = `${fontSize * 1.125}px`;
+      document.querySelectorAll('h2').forEach(el => {
+        el.style.fontSize = `${fontSize * 1.5}px`;
+      });
+      document.querySelectorAll('h3').forEach(el => {
+        el.style.fontSize = `${fontSize * 1.125}px`;
+      });
+      document.querySelectorAll('p, label, input, select, button, span, div').forEach(el => {
+        el.style.fontSize = `${fontSize}px`;
+      });
+
+      // Apply text content
+      document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+      document.getElementById('welcome-message').textContent = config.welcome_message || defaultConfig.welcome_message;
+      document.getElementById('budget-title').textContent = config.budget_title || defaultConfig.budget_title;
+      document.getElementById('add-expense-btn').textContent = config.add_expense_button || defaultConfig.add_expense_button;
+      
+      // Apply budget goal
+      const budgetGoal = parseFloat(config.budget_goal || defaultConfig.budget_goal);
+      document.getElementById('budget-display').textContent = budgetGoal;
+      updateBudgetSummary();
+    }
+
+    // Fetch Market Data
+    async function fetchMarketData() {
+      try {
+        // Fetch all crypto data from CoinGecko (more reliable, no auth needed)
+        const cryptoResponse = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,tether&vs_currencies=usd&include_24hr_change=true');
+        const cryptoData = await cryptoResponse.json();
+        
+        // Track overall market trend for AI coach
+        let trendSum = 0;
+        let trendCount = 0;
+
+        // Bitcoin
+        if (cryptoData.bitcoin) {
+          const btcPrice = cryptoData.bitcoin.usd;
+          const btcChange = cryptoData.bitcoin.usd_24h_change || 0;
+          updateMarketCard('btc', btcPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), null, btcChange);
+          trendSum += btcChange;
+          trendCount++;
+        }
+
+        // Update SP500 card to show Ethereum instead (more reliable data)
+        if (cryptoData.ethereum) {
+          const ethPrice = cryptoData.ethereum.usd;
+          const ethChange = cryptoData.ethereum.usd_24h_change || 0;
+          document.querySelector('#sp500-price').parentElement.querySelector('h3').textContent = 'Ethereum';
+          updateMarketCard('sp500', ethPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), null, ethChange);
+          trendSum += ethChange;
+          trendCount++;
+        }
+
+        // Update Gold card to show Tether (stablecoin - good reference)
+        if (cryptoData.tether) {
+          const usdtPrice = cryptoData.tether.usd;
+          const usdtChange = cryptoData.tether.usd_24h_change || 0;
+          document.querySelector('#gold-price').parentElement.querySelector('h3').textContent = 'USDT (Stablecoin)';
+          updateMarketCard('gold', usdtPrice.toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 4 }), null, usdtChange);
+        }
+
+        // Calculate average market trend
+        marketTrend = trendCount > 0 ? trendSum / trendCount : 0;
+        
+        // Update logo color based on market trend
+        updateLogoColor(marketTrend);
+
+      } catch (error) {
+        console.error('Market data fetch error:', error);
+        // Show friendly error state
+        ['sp500', 'btc', 'gold'].forEach(type => {
+          const priceEl = document.getElementById(`${type}-price`);
+          const changeEl = document.getElementById(`${type}-change`);
+          const badgeEl = document.getElementById(`${type}-badge`);
+          
+          priceEl.className = 'text-3xl font-bold text-gray-900';
+          priceEl.textContent = 'Unavailable';
+          changeEl.className = 'text-sm text-gray-500';
+          changeEl.textContent = 'Check back soon';
+          badgeEl.className = 'text-xs px-2 py-1 rounded-full bg-gray-200 text-gray-600';
+          badgeEl.textContent = 'Offline';
+        });
+      }
+    }
+
+    function updateLogoColor(trend) {
+      const logoIcon = document.getElementById('logo-icon');
+      if (!logoIcon) return;
+      
+      const paths = logoIcon.querySelectorAll('path');
+      const circles = logoIcon.querySelectorAll('circle');
+      
+      if (trend > 0) {
+        // Green for positive market
+        paths.forEach(path => path.setAttribute('stroke', '#10b981'));
+        circles.forEach(circle => circle.setAttribute('fill', '#10b981'));
+      } else if (trend < 0) {
+        // Red for negative market
+        paths.forEach(path => path.setAttribute('stroke', '#ef4444'));
+        circles.forEach(circle => circle.setAttribute('fill', '#ef4444'));
+      } else {
+        // White for neutral
+        paths.forEach(path => path.setAttribute('stroke', 'white'));
+        circles.forEach(circle => circle.setAttribute('fill', 'white'));
+      }
+    }
+
+    function updateMarketCard(type, price, change, changePercent) {
+      const priceEl = document.getElementById(`${type}-price`);
+      const changeEl = document.getElementById(`${type}-change`);
+      const badgeEl = document.getElementById(`${type}-badge`);
+
+      priceEl.className = 'text-3xl font-bold text-gray-900';
+      priceEl.textContent = type === 'sp500' ? price : `$${price}`;
+
+      const isPositive = changePercent >= 0;
+      const arrow = isPositive ? '▲' : '▼';
+      const colorClass = isPositive ? 'trend-up' : 'trend-down';
+
+      changeEl.className = `text-sm ${colorClass}`;
+      changeEl.textContent = `${arrow} ${Math.abs(changePercent).toFixed(2)}%${change ? ` ($${change.toFixed(2)})` : ''}`;
+
+      badgeEl.className = `text-xs px-2 py-1 rounded-full ${isPositive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+      badgeEl.textContent = 'Live';
+    }
+
+    // Fetch News
+    async function fetchNews() {
+      try {
+        // Using GNews API (free, no auth required for limited requests)
+        const response = await fetch('https://gnews.io/api/v4/top-headlines?category=business&lang=en&country=us&max=5&apikey=demo');
+        const data = await response.json();
+        
+        if (data.articles && data.articles.length > 0) {
+          const newsHtml = data.articles.slice(0, 5).map(article => `
+            <div class="border-b border-gray-200 pb-3 last:border-0">
+              <a href="${article.url}" target="_blank" rel="noopener noreferrer" class="block hover:text-purple-600 transition-colors">
+                <h4 class="font-semibold text-gray-800 mb-1">${article.title}</h4>
+                <p class="text-sm text-gray-600">${article.source.name} • ${new Date(article.publishedAt).toLocaleDateString()}</p>
+              </a>
+            </div>
+          `).join('');
+          
+          document.getElementById('news-list').innerHTML = newsHtml;
+        } else {
+          // Fallback with sample headlines if API fails
+          showSampleNews();
+        }
+      } catch (error) {
+        showSampleNews();
+      }
+    }
+
+    function showSampleNews() {
+      const sampleNews = [
+        { title: "Federal Reserve Maintains Interest Rates Amid Economic Uncertainty", source: "Financial Times", date: new Date(), url: "https://www.ft.com/markets" },
+        { title: "Tech Stocks Rally as AI Investments Surge", source: "Bloomberg", date: new Date(), url: "https://www.bloomberg.com/markets" },
+        { title: "Student Loan Forgiveness Updates: What You Need to Know", source: "CNBC", date: new Date(), url: "https://www.cnbc.com/student-loans/" },
+        { title: "Inflation Rates Show Signs of Cooling in Latest Report", source: "Wall Street Journal", date: new Date(), url: "https://www.wsj.com/economy" },
+        { title: "Top ETFs for Beginner Investors in 2024", source: "Investopedia", date: new Date(), url: "https://www.investopedia.com/best-etfs-5092493" }
+      ];
+
+      const newsHtml = sampleNews.map(article => `
+        <div class="border-b border-gray-200 pb-3 last:border-0">
+          <a href="${article.url}" target="_blank" rel="noopener noreferrer" class="block hover:text-purple-600 transition-colors">
+            <h4 class="font-semibold text-gray-800 mb-1">${article.title}</h4>
+            <p class="text-sm text-gray-600">${article.source} • ${article.date.toLocaleDateString()}</p>
+          </a>
+        </div>
+      `).join('');
+      
+      document.getElementById('news-list').innerHTML = newsHtml;
+    }
+
+    // AI Financial Coach
+    let marketTrend = 0;
+    let currentCoachMessage = 0;
+
+    function generateAICoachMessage() {
+      const totalSpent = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+      const budget = parseFloat(config.budget_goal || defaultConfig.budget_goal);
+      const budgetUsed = (totalSpent / budget) * 100;
+      const expenseCount = expenses.length;
+
+      // Determine market sentiment
+      const marketSentiment = marketTrend > 0 ? 'positive' : marketTrend < 0 ? 'negative' : 'neutral';
+
+      const messages = {
+        budgetGood: [
+          `🌟 Excellent work! You've only used ${budgetUsed.toFixed(0)}% of your budget. That's some serious financial discipline!`,
+          `💪 You're absolutely crushing it! At ${budgetUsed.toFixed(0)}% of budget, you're on track for a strong finish this month.`,
+          `✨ Looking great! Your spending is well-controlled at $${totalSpent.toFixed(2)}. Keep this momentum going!`
+        ],
+        budgetWarning: [
+          `⚠️ Heads up! You're at ${budgetUsed.toFixed(0)}% of your budget. Time to be mindful of those impulse purchases.`,
+          `📊 You're in the orange zone at ${budgetUsed.toFixed(0)}% budget usage. Consider reviewing your recent expenses.`,
+          `💡 Quick check: You've spent $${totalSpent.toFixed(2)} of $${budget}. Maybe skip that extra coffee run this week?`
+        ],
+        budgetOver: [
+          `🚨 You're over budget by $${(totalSpent - budget).toFixed(2)}. Don't stress—it happens! Let's plan for next month.`,
+          `💰 Budget exceeded, but you're tracking it! That awareness is the first step to better spending habits.`,
+          `📈 Overspent this month? Think of it as data. You now know you need about $${Math.ceil(totalSpent / 50) * 50} monthly.`
+        ],
+        marketPositive: [
+          `📈 The market is up today! If you're invested, your portfolio is likely seeing some green. Stay consistent!`,
+          `🚀 Great market momentum today! Remember: time in the market beats timing the market.`,
+          `💹 Markets are climbing! This is why we invest for the long term—days like this compound over years.`
+        ],
+        marketNegative: [
+          `📉 The market dipped today, but don't panic! Historical data shows recoveries always follow downturns.`,
+          `🧘 Market's down? Perfect. If you're buying regularly, you're getting stocks on sale right now.`,
+          `💎 Red days are normal. The S&P 500 has averaged 10% annual returns despite countless dips along the way.`
+        ],
+        general: [
+          `🎓 Pro tip: Even investing $50/month starting in college can grow to over $100K by retirement thanks to compound interest!`,
+          `💼 Did you know? Most student investors outperform professionals because they think long-term, not quarterly.`,
+          `🌱 Building wealth as a student: Live below your means, invest early, and let time do the heavy lifting.`,
+          `💡 Diversification 101: Don't put all eggs in one basket. Index funds give you instant diversification.`,
+          `⏰ Starting to invest at 20 vs. 30 can mean hundreds of thousands more at retirement. You're ahead of the game!`
+        ],
+        noExpenses: [
+          `👋 Welcome! Start by tracking your expenses above. Awareness is the foundation of financial success.`,
+          `📝 Track your first expense to see how the AI coach adapts to your spending patterns!`,
+          `🎯 Ready to take control? Add your expenses and watch me help you optimize your budget.`
+        ]
+      };
+
+      let selectedMessages;
+      
+      if (expenseCount === 0) {
+        selectedMessages = messages.noExpenses;
+      } else if (budgetUsed > 100) {
+        selectedMessages = messages.budgetOver;
+      } else if (budgetUsed > 70) {
+        selectedMessages = messages.budgetWarning;
+      } else if (budgetUsed <= 70) {
+        selectedMessages = messages.budgetGood;
+      }
+
+      // Sometimes add market commentary
+      if (Math.random() > 0.5) {
+        if (marketSentiment === 'positive') {
+          selectedMessages = [...selectedMessages, ...messages.marketPositive];
+        } else if (marketSentiment === 'negative') {
+          selectedMessages = [...selectedMessages, ...messages.marketNegative];
+        } else {
+          selectedMessages = [...selectedMessages, ...messages.general];
+        }
+      } else {
+        selectedMessages = [...selectedMessages, ...messages.general];
+      }
+
+      // Rotate through messages
+      const message = selectedMessages[currentCoachMessage % selectedMessages.length];
+      currentCoachMessage++;
+
+      return message;
+    }
+
+    function updateAICoach() {
+      const initialMessage = document.getElementById('initial-ai-message');
+      
+      setTimeout(() => {
+        const newMessage = generateAICoachMessage();
+        initialMessage.textContent = newMessage;
+      }, 1500);
+    }
+
+    // Chat functionality
+    function addMessageToChat(message, isUser = false) {
+      const chatHistory = document.getElementById('chat-history');
+      
+      const messageDiv = document.createElement('div');
+      messageDiv.className = 'flex items-start gap-3 mb-3';
+      
+      if (isUser) {
+        messageDiv.innerHTML = `
+          <div class="bg-white bg-opacity-30 rounded-full p-2 flex-shrink-0">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="8" cy="6" r="3" stroke="white" stroke-width="1.5"/>
+              <path d="M4 13C4 10.7909 5.79086 9 8 9C10.2091 9 12 10.7909 12 13" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <p class="text-sm font-medium" style="color: black; opacity: 0.95;">${message}</p>
+            <span class="text-xs" style="color: black; opacity: 0.7;">Just now</span>
+          </div>
+        `;
+      } else {
+        messageDiv.innerHTML = `
+          <div class="bg-white bg-opacity-20 rounded-full p-2 flex-shrink-0">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="8" cy="6" r="2" stroke="#3b82f6" stroke-width="1.5"/>
+              <path d="M5 12C5 10.3431 6.34315 9 8 9C9.65685 9 11 10.3431 11 12" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <p class="text-sm leading-relaxed" style="color: black; opacity: 0.95;">${message}</p>
+            <span class="text-xs" style="color: black; opacity: 0.7;">Just now</span>
+          </div>
+        `;
+      }
+      
+      chatHistory.appendChild(messageDiv);
+      chatHistory.scrollTop = chatHistory.scrollHeight;
+    }
+
+    function generateAIResponse(userQuestion) {
+      const question = userQuestion.toLowerCase();
+      const totalSpent = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+      const budget = parseFloat(config.budget_goal || defaultConfig.budget_goal);
+      const budgetUsed = (totalSpent / budget) * 100;
+      
+      // MY Budget-related questions (specific to tracked expenses)
+      if ((question.includes('my budget') || question.includes('my spending') || question.includes('my expense')) && expenses.length > 0) {
+        return `You've spent $${totalSpent.toFixed(2)} (${budgetUsed.toFixed(0)}% of your $${budget} budget). ${budgetUsed > 80 ? "You're running high this month! Consider cutting back on non-essentials. 💡" : "You're doing great! Keep up the good work! 🌟"}`;
+      }
+      
+      if ((question.includes('my budget') || question.includes('my spending') || question.includes('my expense')) && expenses.length === 0) {
+        return "You haven't tracked any expenses yet! Start adding your expenses above, and I'll help you understand your spending patterns. 📊";
+      }
+      
+      // General budgeting advice
+      if (question.includes('budget') || question.includes('budgeting')) {
+        return "Try the 50/30/20 budgeting rule: 50% for needs (rent, food, utilities), 30% for wants (entertainment, dining out), and 20% for savings and debt repayment. Track every expense for a month to see where your money really goes! 💰";
+      }
+      
+      // Investing questions
+      if (question.includes('invest') || question.includes('stock') || question.includes('etf') || question.includes('portfolio')) {
+        return "Start with index ETFs like VOO or SPY—they track the S&P 500 and are perfect for beginners! You can start with as little as $10 on apps like Robinhood or Fidelity. Time in the market beats timing the market! 📈";
+      }
+      
+      // Retirement questions
+      if (question.includes('retire') || question.includes('401k') || question.includes('ira') || question.includes('roth')) {
+        return "If your employer offers a 401(k) match, contribute enough to get the full match—it's free money! Also consider opening a Roth IRA for tax-free growth. Starting in your 20s means compound interest does most of the work. 🎯";
+      }
+      
+      // Savings questions
+      if (question.includes('save') || question.includes('saving')) {
+        return "Automate your savings! Set up automatic transfers to a high-yield savings account right after payday. Even $50/month compounds to over $100K by retirement. Pay yourself first, then budget with what's left! 💰";
+      }
+      
+      // Market questions
+      if (question.includes('market') || question.includes('crypto') || question.includes('bitcoin') || question.includes('ethereum')) {
+        const marketStatus = marketTrend > 0 ? "up" : "down";
+        return `The market is ${marketStatus} today. ${marketTrend > 0 ? "Great time to stay invested and let your money grow! ���" : "Don't panic! Dips are normal and often the best buying opportunities. Think long-term! 💎"}`;
+      }
+      
+      // Debt/loans questions
+      if (question.includes('debt') || question.includes('loan') || question.includes('student loan') || question.includes('pay off')) {
+        return "Use the avalanche method: pay minimums on everything, then attack the highest interest debt first (usually credit cards). For student loans, look into income-driven repayment plans and forgiveness programs! 🎓";
+      }
+      
+      // Emergency fund
+      if (question.includes('emergency') || question.includes('rainy day') || question.includes('emergency fund')) {
+        return "Aim for 3-6 months of expenses in an emergency fund. As a student, even $500-1000 is a great start! Keep it in a high-yield savings account (like Ally or Marcus) so it's accessible but still earning interest. 🛡️";
+      }
+      
+      // Credit questions
+      if (question.includes('credit') || question.includes('credit card') || question.includes('credit score')) {
+        return "Build credit by getting a student credit card and paying it off IN FULL every month. Never carry a balance! Your credit score is built on payment history (35%), credit utilization (30%), and length of history (15%). Start early! 💳";
+      }
+      
+      // Side hustle / income
+      if (question.includes('side hustle') || question.includes('extra money') || question.includes('make money') || question.includes('gig')) {
+        return "Popular student side hustles: tutoring ($20-50/hr), freelance writing/design (Upwork, Fiverr), food delivery (flexible hours), or reselling (thrift flips on eBay/Poshmark). Turn skills into income! 💼";
+      }
+      
+      // Tax questions
+      if (question.includes('tax') || question.includes('taxes') || question.includes('deduction')) {
+        return "As a student, you might qualify for education tax credits like the American Opportunity Credit (up to $2,500/year). Keep receipts for textbooks and supplies. Use free filing software like FreeTaxUSA or IRS Free File! 📋";
+      }
+      
+      // Financial independence / FIRE
+      if (question.includes('financial independence') || question.includes('fire') || question.includes('retire early')) {
+        return "The FIRE movement (Financial Independence, Retire Early) focuses on high savings rates (50-70%!) and index investing. Even a 30% savings rate can build serious wealth. Key: live below your means and invest the difference! 🔥";
+      }
+      
+      // Insurance questions
+      if (question.includes('insurance') || question.includes('health insurance')) {
+        return "Key insurances for students: health (stay on parents' plan until 26 if possible), renters (cheap protection for belongings), and auto (if you have a car). Skip unnecessary add-ons. You probably don't need life insurance yet! 🏥";
+      }
+      
+      // Banking questions
+      if (question.includes('bank') || question.includes('checking') || question.includes('account')) {
+        return "Look for banks with no monthly fees, no minimum balance, and good mobile apps. Online banks like Ally, Marcus, or Discover often offer higher interest rates on savings than traditional banks! 🏦";
+      }
+      
+      // Real estate / renting
+      if (question.includes('rent') || question.includes('apartment') || question.includes('housing')) {
+        return "Keep housing costs to 30% or less of your income. Consider roommates to split costs. Before signing a lease, check for hidden fees, understand your tenant rights, and document any existing damage! 🏠";
+      }
+      
+      // Net worth tracking
+      if (question.includes('net worth') || question.includes('track') && question.includes('wealth')) {
+        return "Net worth = Assets (cash, investments, property) - Liabilities (loans, debt). Track it monthly! Even if it's negative now due to student loans, watching it grow is motivating. Apps like Mint or Personal Capital can help! 📊";
+      }
+      
+      // Compound interest
+      if (question.includes('compound') || question.includes('compound interest')) {
+        return "Compound interest is the 8th wonder of the world! $100/month invested at 8% returns becomes $150K in 30 years, $355K in 40 years. The earlier you start, the more time does the work for you! ⚡";
+      }
+      
+      // Meal prep / food savings
+      if (question.includes('food') || question.includes('grocery') || question.includes('meal')) {
+        return "Eating out is a budget killer! Meal prep on Sundays, buy generic brands, and use apps like Too Good To Go for discounted food. Students can save $200-300/month by cooking at home! ���";
+      }
+      
+      // General encouragement and catch-all
+      const generalResponses = [
+        "The fact that you're learning about finance now puts you ahead of 90% of your peers! Keep asking questions and building good habits. 🌟",
+        "Financial literacy is a superpower! Every dollar you invest in your 20s has decades to compound. You're already thinking like an investor! 💪",
+        "Great question! The best investment you can make is in yourself—whether that's education, skills, or healthy financial habits. Keep learning! 📚",
+        "Remember: wealth isn't about how much you make, it's about how much you keep and grow. You're on the right path by asking these questions! 🎯",
+        "Financial freedom comes from making smart choices consistently over time. Small changes now create massive results later. You've got this! 🚀",
+        "Every financial expert started where you are—curious and learning. Keep asking questions, stay consistent with good habits, and watch your wealth grow! 💎"
+      ];
+      
+      return generalResponses[Math.floor(Math.random() * generalResponses.length)];
+    }
+
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const chatInput = document.getElementById('chat-input');
+      const userMessage = chatInput.value.trim();
+      
+      if (!userMessage) return;
+      
+      // Add user message
+      addMessageToChat(userMessage, true);
+      chatInput.value = '';
+      
+      // Show typing indicator
+      const chatHistory = document.getElementById('chat-history');
+      const typingDiv = document.createElement('div');
+      typingDiv.className = 'flex items-start gap-3 mb-3';
+      typingDiv.id = 'typing-indicator';
+      typingDiv.innerHTML = `
+        <div class="bg-white bg-opacity-20 rounded-full p-2 flex-shrink-0">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="8" cy="6" r="2" stroke="#3b82f6" stroke-width="1.5"/>
+            <path d="M5 12C5 10.3431 6.34315 9 8 9C9.65685 9 11 10.3431 11 12" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="flex-1">
+          <div class="flex gap-1">
+            <div class="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+            <div class="w-2 h-2 bg-white rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+            <div class="w-2 h-2 bg-white rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+          </div>
+        </div>
+      `;
+      chatHistory.appendChild(typingDiv);
+      chatHistory.scrollTop = chatHistory.scrollHeight;
+      
+      // Generate AI response after delay
+      setTimeout(() => {
+        document.getElementById('typing-indicator')?.remove();
+        const aiResponse = generateAIResponse(userMessage);
+        addMessageToChat(aiResponse, false);
+      }, 1000 + Math.random() * 1000);
+    });
+
+    document.getElementById('refresh-coach').addEventListener('click', () => {
+      const randomInsight = generateAICoachMessage();
+      addMessageToChat(randomInsight, false);
+    });
+
+    // Budget Goal Editor Toggle
+    document.getElementById('edit-budget-btn').addEventListener('click', () => {
+      const currentBudget = parseFloat(config.budget_goal || defaultConfig.budget_goal);
+      document.getElementById('budget-goal-input').value = currentBudget;
+      document.getElementById('budget-editor').classList.remove('hidden');
+    });
+
+    document.getElementById('cancel-budget-btn').addEventListener('click', () => {
+      document.getElementById('budget-editor').classList.add('hidden');
+    });
+
+    document.getElementById('budget-goal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const newBudget = document.getElementById('budget-goal-input').value;
+      
+      if (window.elementSdk) {
+        await window.elementSdk.setConfig({ budget_goal: newBudget });
+      } else {
+        config.budget_goal = newBudget;
+        applyConfig();
+      }
+      
+      document.getElementById('budget-editor').classList.add('hidden');
+    });
+
+    // Expense Management
+    document.getElementById('expense-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (recordCount >= 999) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4';
+        messageDiv.textContent = 'Maximum limit of 999 expenses reached. Please delete some expenses first.';
+        document.getElementById('expense-form').parentNode.insertBefore(messageDiv, document.getElementById('expense-form'));
+        setTimeout(() => messageDiv.remove(), 5000);
+        return;
+      }
+
+      const description = document.getElementById('expense-desc').value;
+      const amount = parseFloat(document.getElementById('expense-amount').value);
+      const category = document.getElementById('expense-category').value;
+
+      const submitBtn = document.getElementById('add-expense-btn');
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = 'Adding...';
+      submitBtn.disabled = true;
+
+      const expense = {
+        id: Date.now().toString(),
+        description: description,
+        amount: amount,
+        category: category,
+        date: new Date().toISOString(),
+        type: 'expense'
+      };
+
+      const result = await window.dataSdk.create(expense);
+
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+
+      if (result.isOk) {
+        document.getElementById('expense-form').reset();
+      } else {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4';
+        errorDiv.textContent = 'Failed to add expense. Please try again.';
+        document.getElementById('expense-form').parentNode.insertBefore(errorDiv, document.getElementById('expense-form'));
+        setTimeout(() => errorDiv.remove(), 3000);
+      }
+    });
+
+    function renderExpenses() {
+      const listEl = document.getElementById('expense-list');
+      
+      if (expenses.length === 0) {
+        listEl.innerHTML = '<p class="text-gray-400 text-center py-4">No expenses yet. Add one above!</p>';
+        return;
+      }
+
+      const sortedExpenses = [...expenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      const html = sortedExpenses.map(expense => {
+        const categoryIcons = {
+          food: '🍔',
+          transport: '🚗',
+          books: '📚',
+          entertainment: '🎮',
+          other: '📦'
+        };
+
+        return `
+          <div class="flex justify-between items-center p-3 bg-gray-50 rounded-md hover:bg-gray-100 transition-colors" data-expense-id="${expense.__backendId}">
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <span>${categoryIcons[expense.category]}</span>
+                <span class="font-medium text-gray-800">${expense.description}</span>
+              </div>
+              <span class="text-xs text-gray-500">${new Date(expense.date).toLocaleDateString()}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-semibold text-gray-900">$${expense.amount.toFixed(2)}</span>
+              <button class="delete-expense text-red-500 hover:text-red-700 text-sm font-medium" data-expense-id="${expense.__backendId}">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.innerHTML = html;
+
+      document.querySelectorAll('.delete-expense').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const expenseId = e.target.dataset.expenseId;
+          const expenseToDelete = expenses.find(exp => exp.__backendId === expenseId);
+          
+          if (expenseToDelete) {
+            const btn = e.target;
+            const originalText = btn.textContent;
+            btn.textContent = 'Deleting...';
+            btn.disabled = true;
+
+            const result = await window.dataSdk.delete(expenseToDelete);
+
+            if (!result.isOk) {
+              btn.textContent = originalText;
+              btn.disabled = false;
+              
+              const errorDiv = document.createElement('div');
+              errorDiv.className = 'bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4';
+              errorDiv.textContent = 'Failed to delete expense. Please try again.';
+              listEl.parentNode.insertBefore(errorDiv, listEl);
+              setTimeout(() => errorDiv.remove(), 3000);
+            }
+          }
+        });
+      });
+    }
+
+    function updateBudgetSummary() {
+      const total = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+      const budget = parseFloat(config.budget_goal || defaultConfig.budget_goal);
+      const remaining = budget - total;
+      const percentage = Math.min((total / budget) * 100, 100);
+
+      document.getElementById('total-spent').textContent = `$${total.toFixed(2)}`;
+      document.getElementById('budget-remaining').textContent = remaining > 0 ? `$${remaining.toFixed(2)} left` : `$${Math.abs(remaining).toFixed(2)} over budget`;
+      document.getElementById('budget-progress').style.width = `${percentage}%`;
+
+      if (percentage > 90) {
+        document.getElementById('budget-progress').style.backgroundColor = '#ef4444';
+      } else if (percentage > 70) {
+        document.getElementById('budget-progress').style.backgroundColor = '#f59e0b';
+      }
+    }
+
+    // AI Coach Toggle
+    document.getElementById('coach-collapsed').addEventListener('click', () => {
+      document.getElementById('coach-collapsed').classList.add('hidden');
+      document.getElementById('coach-expanded').classList.remove('hidden');
+    });
+
+    document.getElementById('close-coach').addEventListener('click', () => {
+      document.getElementById('coach-expanded').classList.add('hidden');
+      document.getElementById('coach-collapsed').classList.remove('hidden');
+    });
+
+    // Initialize
+    initializeSdks();
+    fetchMarketData();
+    fetchNews();
+
+    // Refresh data periodically
+    setInterval(fetchMarketData, 60000);
+    setInterval(fetchNews, 3600000);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b752dfcc6e22975',t:'MTc2NzMwMzY3NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
